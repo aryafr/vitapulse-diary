@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -59,6 +59,13 @@ export function App() {
   const [toast, setToast] = useState<string | null>(null);
 
   const isNight = theme === 'night';
+
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', isNight ? '#0F1426' : '#F5F7FC');
+    }
+  }, [isNight]);
   const selectedDateIso = useMemo(() => getDateIsoOffset(dateOffset), [dateOffset]);
   const activeDay = useMemo(
     () => getDayRecord(db, selectedDateIso),
@@ -259,28 +266,53 @@ export function App() {
               : 'bg-[#F5F7FC] lg:border-white'
           }`}
         >
-          {/* Phone Top Status Bar (Desktop cosmetic + Mobile mini bar with theme/info buttons) */}
-          <div className="flex shrink-0 items-center justify-between px-6 pt-3 pb-1 text-[11.5px] font-bold">
-            <span className={isNight ? 'text-white/80' : 'text-[#1E243B]'}>9:41</span>
-            <div className="flex items-center gap-2 lg:hidden">
+          {/* Mobile Native Top Bar (< lg) */}
+          <div
+            className={`pt-safe flex shrink-0 items-center justify-between px-4 pb-2 sm:px-5 lg:hidden ${
+              isNight ? 'border-b border-white/6' : 'border-b border-black/[0.04]'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <div
+                style={{
+                  background: 'linear-gradient(145deg, #738AE6 0%, #5C5EDD 100%)',
+                }}
+                className="flex h-8 w-8 items-center justify-center rounded-[10px] font-display text-[15px] font-bold text-white shadow-sm"
+              >
+                V.
+              </div>
+              <div className="font-display text-[17px] leading-none font-bold tracking-tight">
+                VitaPulse<span className="text-[#FF5287]">.</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setTheme((t) => (t === 'day' ? 'night' : 'day'))}
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/6"
+                className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition active:scale-95 ${
+                  isNight
+                    ? 'border-white/12 bg-white/8 text-[#A5B4FC]'
+                    : 'border-black/5 bg-white text-[#3945B8] shadow-xs'
+                }`}
                 aria-label="Ganti tema"
               >
-                {isNight ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+                {isNight ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
               <button
                 type="button"
                 onClick={() => setCaseStudyOpen(true)}
-                className="flex items-center gap-1 rounded-full bg-[#5C5EDD] px-2.5 py-1 text-[10px] font-bold text-white"
+                className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#5C5EDD] px-3.5 text-[11.5px] font-bold text-white shadow-xs transition active:scale-95"
               >
-                <Sparkles className="h-3 w-3" />
+                <Sparkles className="h-3.5 w-3.5 text-[#FFB295]" />
                 Info
               </button>
             </div>
-            <div className="hidden items-center gap-1.5 lg:flex">
+          </div>
+
+          {/* Desktop Cosmetic Phone Status Bar (lg+) */}
+          <div className="hidden shrink-0 items-center justify-between px-6 pt-3 pb-1 text-[11.5px] font-bold lg:flex">
+            <span className={isNight ? 'text-white/80' : 'text-[#1E243B]'}>9:41</span>
+            <div className="flex items-center gap-1.5">
               <Wifi className="h-3.5 w-3.5 opacity-75" />
               <div
                 className={`h-2.5 w-5 rounded-[3px] border p-[1.5px] ${
@@ -297,7 +329,7 @@ export function App() {
           </div>
 
           {/* Inner Scrollable App Viewport (Zero Visible Scrollbar) */}
-          <div className="no-scrollbar flex-1 overflow-y-auto px-5 pt-2">
+          <div className="no-scrollbar flex-1 overflow-y-auto overscroll-contain px-4 pt-2 sm:px-5">
             <AnimatePresence mode="wait">
               {activeTab === 'diary' && (
                 <motion.div
@@ -480,6 +512,7 @@ export function App() {
       <MealPickerModal
         slot={activeMealSlot}
         loggedEntries={activeDay.meals}
+        theme={theme}
         onClose={() => setActiveMealSlot(null)}
         onAddFood={handleAddFood}
         onRemoveEntry={handleRemoveFood}
@@ -487,6 +520,7 @@ export function App() {
 
       <QuickLogModal
         open={quickLogOpen}
+        theme={theme}
         onClose={() => setQuickLogOpen(false)}
         onPickMealSlot={(slot) => setActiveMealSlot(slot)}
         onQuickWater={() => handleAdjustWater(250)}
@@ -495,6 +529,7 @@ export function App() {
 
       <CaseStudyDrawer
         open={caseStudyOpen}
+        theme={theme}
         onClose={() => setCaseStudyOpen(false)}
       />
 
@@ -505,10 +540,10 @@ export function App() {
             initial={{ opacity: 0, y: 20, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.94 }}
-            className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#1E243B] px-4 py-2.5 text-[12px] font-bold text-white shadow-xl"
+            className="fixed bottom-24 left-1/2 z-50 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2 rounded-full bg-[#1E243B] px-4 py-2.5 text-[12px] font-bold text-white shadow-xl lg:bottom-6"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0 text-[#A5B4FC]" />
-            <span className="whitespace-nowrap">{toast}</span>
+            <span className="truncate">{toast}</span>
           </motion.div>
         )}
       </AnimatePresence>

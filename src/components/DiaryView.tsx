@@ -63,31 +63,31 @@ export function DiaryView({
   const subText = isNight ? 'text-white/55' : 'text-[#8C94AA]';
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-4 pb-28">
       {/* Top Header: My Diary + Date Switcher */}
-      <div className="flex items-center justify-between pt-1">
+      <div className="flex items-center justify-between gap-2 pt-1">
         <h1
-          className={`font-display text-[24px] font-bold tracking-tight ${
+          className={`font-display text-[23px] font-bold tracking-tight sm:text-[24px] ${
             isNight ? 'text-white' : 'text-[#1E243B]'
           }`}
         >
           My Diary
         </h1>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={() => onShiftDate(-1)}
             aria-label="Hari sebelumnya"
-            className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition ${
+            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition active:scale-95 ${
               isNight ? 'hover:bg-white/10 text-white/75' : 'hover:bg-black/5 text-[#586079]'
             }`}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
           <div
-            className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold ${
-              isNight ? 'bg-white/8 text-white/90' : 'text-[#2D3550]'
+            className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[12px] font-semibold ${
+              isNight ? 'bg-white/8 text-white/90' : 'bg-white/70 text-[#2D3550]'
             }`}
           >
             <Calendar className="h-3.5 w-3.5 text-[#5C5EDD]" />
@@ -97,7 +97,7 @@ export function DiaryView({
             type="button"
             onClick={() => onShiftDate(1)}
             aria-label="Hari berikutnya"
-            className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition ${
+            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition active:scale-95 ${
               isNight ? 'hover:bg-white/10 text-white/75' : 'hover:bg-black/5 text-[#586079]'
             }`}
           >
@@ -108,9 +108,9 @@ export function DiaryView({
 
       {/* Section 1: Active Diet Program + Sculpted Calorie Summary Card */}
       <div>
-        <div className="mb-2.5 flex items-center justify-between">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
           <h2
-            className={`font-display text-[15px] font-bold ${
+            className={`font-display truncate text-[15px] font-bold ${
               isNight ? 'text-white/92' : 'text-[#232940]'
             }`}
           >
@@ -120,7 +120,7 @@ export function DiaryView({
             type="button"
             onClick={onCycleProgram}
             title={`Ganti program (${DIET_PROGRAMS.length} pilihan)`}
-            className="flex cursor-pointer items-center gap-1 text-[12px] font-semibold text-[#5C5EDD] transition hover:opacity-80"
+            className="flex shrink-0 cursor-pointer items-center gap-1 py-1 text-[12px] font-semibold text-[#5C5EDD] transition hover:opacity-80 active:scale-95"
           >
             <span>Ganti Program</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -140,7 +140,7 @@ export function DiaryView({
                     <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#738AE6]/15 text-[#5C5EDD]">
                       <Utensils className="h-3 w-3" />
                     </span>
-                    <span className="font-display text-[17px] font-bold">
+                    <span className="font-display tabular-nums text-[17px] font-bold">
                       {totals.eatenKcal}
                     </span>
                     <span className={`text-[10.5px] font-medium ${subText}`}>kcal</span>
@@ -156,7 +156,7 @@ export function DiaryView({
                     <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FF5287]/15 text-[#FF5287]">
                       <Flame className="h-3 w-3" />
                     </span>
-                    <span className="font-display text-[17px] font-bold">
+                    <span className="font-display tabular-nums text-[17px] font-bold">
                       {totals.burnedKcal}
                     </span>
                     <span className={`text-[10.5px] font-medium ${subText}`}>kcal</span>
@@ -248,7 +248,7 @@ export function DiaryView({
           </button>
         </div>
 
-        <div className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pt-2 pb-3">
+        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-pl-4 gap-3 overflow-x-auto px-4 pt-2 pb-3 sm:-mx-5 sm:scroll-pl-5 sm:px-5">
           {MEAL_SLOT_ORDER.map((slot) => (
             <SculptedMealCard
               key={slot}
@@ -313,29 +313,29 @@ export function DiaryView({
               <span className={`text-[10px] font-bold ${subText}`}>{waterPct}%</span>
             </div>
             <div className="mt-2 flex items-baseline gap-1">
-              <span className="font-display text-[22px] font-bold">
+              <span className="font-display tabular-nums text-[22px] font-bold">
                 {day.waterMl}
               </span>
               <span className={`text-[10.5px] font-semibold ${subText}`}>ml</span>
             </div>
-            <div className="mt-2 flex items-center gap-1.5">
+            <div className="mt-2.5 flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onAdjustWater(-250)}
                 aria-label="Kurangi 250ml"
-                className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full ${
+                className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition active:scale-90 ${
                   isNight ? 'bg-white/10 text-white' : 'bg-[#EEF1F8] text-[#3945B8]'
                 }`}
               >
-                <Minus className="h-3 w-3" />
+                <Minus className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => onAdjustWater(250)}
                 aria-label="Tambah 250ml"
-                className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-full bg-gradient-to-r from-[#738AE6] to-[#5C5EDD] py-1 text-[10px] font-bold text-white shadow-xs"
+                className="flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-full bg-gradient-to-r from-[#738AE6] to-[#5C5EDD] text-[11px] font-bold text-white shadow-xs transition active:scale-95"
               >
-                <Plus className="h-3 w-3" />
+                <Plus className="h-3.5 w-3.5" />
                 250ml
               </button>
             </div>

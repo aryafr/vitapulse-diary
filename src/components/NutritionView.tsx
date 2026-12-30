@@ -37,7 +37,7 @@ export function NutritionView({
   const subText = isNight ? 'text-white/55' : 'text-[#8C94AA]';
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-4 pb-28">
       <div className="pt-1">
         <h1 className="font-display text-[23px] font-bold tracking-tight">
           Smart Nutrisi
@@ -75,7 +75,7 @@ export function NutritionView({
               <button
                 type="button"
                 onClick={() => onQuickAddFood(food, food.category)}
-                className="shrink-0 cursor-pointer rounded-full bg-white px-2.5 py-1 text-[10.5px] font-extrabold text-[#5C5EDD]"
+                className="shrink-0 cursor-pointer rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#5C5EDD] transition active:scale-95"
               >
                 + Catat
               </button>
@@ -92,7 +92,7 @@ export function NutritionView({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari makanan (salmon, gado-gado, tempe)..."
-          className={`w-full rounded-full border py-2.5 pr-4 pl-10 text-[12px] font-medium focus:outline-none ${
+          className={`w-full rounded-full border py-2.5 pr-4 pl-10 text-[16px] font-medium focus:outline-none sm:text-[13px] ${
             isNight
               ? 'border-white/12 bg-[#171D34] text-white placeholder-white/40 focus:border-[#8FA1F8]'
               : 'border-black/6 bg-white text-[#1E243B] placeholder-[#9BA3B8] focus:border-[#5C5EDD]'
@@ -100,7 +100,7 @@ export function NutritionView({
         />
       </div>
 
-      <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
+      <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:-mx-5 sm:px-5">
         {(['all', 'breakfast', 'lunch', 'snack', 'dinner'] as const).map((slot) => {
           const active = filterSlot === slot;
           const label = slot === 'all' ? 'Semua' : MEAL_SLOT_META[slot].label;
@@ -109,9 +109,9 @@ export function NutritionView({
               key={slot}
               type="button"
               onClick={() => setFilterSlot(slot)}
-              className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+              className={`shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-[11.5px] font-bold transition active:scale-95 ${
                 active
-                  ? 'bg-[#5C5EDD] text-white'
+                  ? 'bg-[#5C5EDD] text-white shadow-xs'
                   : isNight
                     ? 'bg-white/8 text-white/70'
                     : 'bg-white text-[#586079]'
@@ -141,7 +141,8 @@ export function NutritionView({
               type="button"
               whileTap={{ scale: 0.9 }}
               onClick={() => onQuickAddFood(food, food.category)}
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-[#738AE6] to-[#5C5EDD] text-white shadow-xs"
+              aria-label={`Tambah ${food.name}`}
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-[#738AE6] to-[#5C5EDD] text-white shadow-xs"
             >
               <Plus className="h-4 w-4 stroke-[2.6]" />
             </motion.button>

@@ -40,10 +40,10 @@ export function SculptedMealCard({
         background: meta.gradient,
         boxShadow: `0 18px 34px -10px ${meta.shadowColor}`,
       }}
-      className={`meal-card-sculpted relative flex shrink-0 cursor-pointer flex-col justify-between text-left text-white select-none ${
+      className={`meal-card-sculpted relative flex shrink-0 snap-start cursor-pointer flex-col justify-between text-left text-white select-none ${
         isShowcase
           ? 'mt-9 h-[236px] w-[166px] px-4 pt-14 pb-4'
-          : 'mt-7 h-[178px] w-[118px] px-3 pt-10 pb-3'
+          : 'mt-7 h-[182px] w-[124px] px-3 pt-10 pb-3 sm:w-[130px] lg:h-[178px] lg:w-[118px]'
       }`}
     >
       {/* Subtle glossy dome highlight behind floating 3D clay icon */}

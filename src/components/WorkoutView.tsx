@@ -39,7 +39,7 @@ export function WorkoutView({
   const subText = isNight ? 'text-white/55' : 'text-[#8C94AA]';
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-4 pb-28">
       <div className="pt-1">
         <h1 className="font-display text-[23px] font-bold tracking-tight">
           Aktivitas &amp; Burn
@@ -117,9 +117,10 @@ export function WorkoutView({
                 <button
                   type="button"
                   onClick={() => onRemoveWorkout(w.id)}
-                  className="ml-2 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-rose-500/10 text-rose-500"
+                  aria-label="Hapus sesi olahraga"
+                  className="ml-2 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-rose-500/10 text-rose-500 transition active:scale-90"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             ))}
@@ -164,7 +165,8 @@ export function WorkoutView({
                 type="button"
                 whileTap={{ scale: 0.9 }}
                 onClick={() => onAddWorkout(w)}
-                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-[#FE95B6] to-[#FF5287] text-white shadow-sm"
+                aria-label={`Tambah ${w.name}`}
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-[#FE95B6] to-[#FF5287] text-white shadow-sm"
               >
                 <Plus className="h-4 w-4 stroke-[2.6]" />
               </motion.button>

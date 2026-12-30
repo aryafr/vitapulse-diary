@@ -100,7 +100,7 @@ export function CalorieRing({
           key={kcalLeft}
           initial={{ scale: 0.9, opacity: 0.6 }}
           animate={{ scale: 1, opacity: 1 }}
-          className={`font-display text-[23px] leading-none font-bold tracking-tight ${
+          className={`font-display tabular-nums text-[23px] leading-none font-bold tracking-tight ${
             isNight ? 'text-[#A5B4FC]' : 'text-[#3945B8]'
           }`}
         >

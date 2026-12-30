@@ -38,7 +38,7 @@ export function ProfileView({
   const subText = isNight ? 'text-white/55' : 'text-[#8C94AA]';
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-4 pb-28">
       <div className="flex items-center justify-between pt-1">
         <div>
           <h1 className="font-display text-[23px] font-bold tracking-tight">
@@ -76,22 +76,24 @@ export function ProfileView({
               Tinggi {body.heightCm} cm • Target {body.targetWeightKg} kg
             </div>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onUpdateWeight(body.weightKg - 0.2)}
-              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full ${
+              aria-label="Kurangi berat 0.2 kg"
+              className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition active:scale-90 ${
                 isNight ? 'bg-white/10 text-white' : 'bg-[#EEF1F8] text-[#3945B8]'
               }`}
             >
-              <Minus className="h-3.5 w-3.5" />
+              <Minus className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => onUpdateWeight(body.weightKg + 0.2)}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#5C5EDD] text-white"
+              aria-label="Tambah berat 0.2 kg"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#5C5EDD] text-white transition active:scale-90"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-4 w-4" />
             </button>
           </div>
         </div>

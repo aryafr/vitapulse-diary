@@ -13,8 +13,11 @@ import {
   X,
 } from 'lucide-react';
 
+import type { ThemeMode } from '../types/diary';
+
 interface CaseStudyDrawerProps {
   open: boolean;
+  theme?: ThemeMode;
   onClose: () => void;
 }
 
@@ -25,8 +28,13 @@ const SWATCHES = [
   { name: 'Alabaster Mist', hex: '#F4F6FB', role: 'Soft Studio Canvas' },
 ];
 
-export function CaseStudyDrawer({ open, onClose }: CaseStudyDrawerProps) {
+export function CaseStudyDrawer({
+  open,
+  theme = 'day',
+  onClose,
+}: CaseStudyDrawerProps) {
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
+  const isNight = theme === 'night';
 
   function copyHex(hex: string) {
     navigator.clipboard?.writeText(hex).catch(() => {});
@@ -50,7 +58,14 @@ export function CaseStudyDrawer({ open, onClose }: CaseStudyDrawerProps) {
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 300, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
-            className="no-scrollbar flex h-full w-full max-w-[430px] flex-col overflow-y-auto bg-[#F4F6FB] p-6 text-[#1E243B] shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="VitaPulse Case Study dan Kontak"
+            className={`no-scrollbar pt-safe pb-safe flex h-full w-full max-w-[430px] flex-col overflow-y-auto overscroll-contain px-5 shadow-2xl sm:p-6 ${
+              isNight
+                ? 'bg-[#0F1426] text-white'
+                : 'bg-[#F4F6FB] text-[#1E243B]'
+            }`}
           >
             <div className="flex items-start justify-between">
               <div>
@@ -61,26 +76,43 @@ export function CaseStudyDrawer({ open, onClose }: CaseStudyDrawerProps) {
                 <h2 className="font-display mt-2.5 text-[24px] font-bold">
                   VitaPulse<span className="text-[#FF5287]">.</span> Diary
                 </h2>
-                <p className="text-[12px] text-[#7D859B]">
+                <p
+                  className={`text-[12px] ${
+                    isNight ? 'text-white/55' : 'text-[#7D859B]'
+                  }`}
+                >
                   Soft 3D Claymorphism Nutrition &amp; Fitness Tracker
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-black/6 hover:bg-black/12"
+                aria-label="Tutup"
+                className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition active:scale-95 ${
+                  isNight
+                    ? 'bg-white/10 text-white hover:bg-white/16'
+                    : 'bg-black/6 hover:bg-black/12'
+                }`}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* 4-step demo guide */}
-            <div className="mt-5 rounded-[22px] bg-white p-4 shadow-xs">
+            <div
+              className={`mt-5 rounded-[22px] p-4 shadow-xs ${
+                isNight ? 'border border-white/8 bg-[#171D34]' : 'bg-white'
+              }`}
+            >
               <div className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#5C5EDD]">
                 <Layers className="h-3.5 w-3.5" />
                 Yang Bisa Dicoba di Demo Ini
               </div>
-              <ol className="mt-2.5 space-y-2 text-[12px] text-[#454D66]">
+              <ol
+                className={`mt-2.5 space-y-2 text-[12px] ${
+                  isNight ? 'text-white/75' : 'text-[#454D66]'
+                }`}
+              >
                 <li>
                   <strong>1. Klik Kartu 3D Clay:</strong> Ketuk kartu <em>Camilan (+)</em> atau{' '}
                   <em>Sarapan / Makan Siang</em> untuk tambah/hapus menu dan lihat{' '}
@@ -104,8 +136,12 @@ export function CaseStudyDrawer({ open, onClose }: CaseStudyDrawerProps) {
             </div>
 
             {/* Color Tokens */}
-            <div className="mt-4 rounded-[22px] bg-white p-4 shadow-xs">
-              <div className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#1E243B]">
+            <div
+              className={`mt-4 rounded-[22px] p-4 shadow-xs ${
+                isNight ? 'border border-white/8 bg-[#171D34]' : 'bg-white'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider">
                 <Palette className="h-3.5 w-3.5 text-[#FF5287]" />
                 Design System (Klik Salin HEX)
               </div>
@@ -115,18 +151,26 @@ export function CaseStudyDrawer({ open, onClose }: CaseStudyDrawerProps) {
                     key={s.hex}
                     type="button"
                     onClick={() => copyHex(s.hex)}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-[#F4F6FB] p-2.5 text-left transition hover:bg-[#EAEEF8]"
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl p-2.5 text-left transition active:scale-95 ${
+                      isNight
+                        ? 'bg-white/6 hover:bg-white/10'
+                        : 'bg-[#F4F6FB] hover:bg-[#EAEEF8]'
+                    }`}
                   >
                     <span
-                      className="h-8 w-8 shrink-0 rounded-lg border border-black/8"
+                      className="h-8 w-8 shrink-0 rounded-lg border border-black/10"
                       style={{ backgroundColor: s.hex }}
                     />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[11px] font-bold">{s.name}</div>
-                      <div className="flex items-center gap-1 text-[10px] font-semibold text-[#7D859B]">
+                      <div
+                        className={`flex items-center gap-1 text-[10px] font-semibold ${
+                          isNight ? 'text-white/55' : 'text-[#7D859B]'
+                        }`}
+                      >
                         {copiedHex === s.hex ? (
                           <>
-                            <Check className="h-3 w-3 text-emerald-600" />
+                            <Check className="h-3 w-3 text-emerald-500" />
                             Disalin
                           </>
                         ) : (
