@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  html,
+  body {
+    font-family: var(--font-ui);
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Bright Pastel Alabaster Studio Backdrop matching reference aesthetic */
+.vita-backdrop-day {
+  background-color: #f4f6fb;
+  background-image:
+    radial-gradient(at 14% 12%, rgba(255, 178, 149, 0.24) 0px, transparent 44%),
+    radial-gradient(at 88% 16%, rgba(115, 138, 230, 0.2) 0px, transparent 46%),
+    radial-gradient(at 80% 86%, rgba(254, 149, 182, 0.18) 0px, transparent 48%),
+    radial-gradient(at 18% 85%, rgba(143, 161, 248, 0.16) 0px, transparent 45%);
+}
+
+/* Midnight Focus Dark Theme */
+.vita-backdrop-night {
+  background-color: #0e1222;
+  background-image:
+    radial-gradient(at 14% 12%, rgba(92, 94, 221, 0.26) 0px, transparent 46%),
+    radial-gradient(at 88% 18%, rgba(250, 125, 130, 0.18) 0px, transparent 46%),
+    radial-gradient(at 55% 90%, rgba(30, 168, 150, 0.18) 0px, transparent 50%);
+}
+
+/* Signature asymmetric sculptural curves from reference */
+.card-sculpted {
+  border-radius: 14px 64px 14px 14px;
+}
+
+.meal-card-sculpted {
+  border-radius: 14px 54px 14px 14px;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

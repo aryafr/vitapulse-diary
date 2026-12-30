@@ -1,0 +1,519 @@
+import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  CheckCircle2,
+  Columns2,
+  Moon,
+  Smartphone,
+  Sparkles,
+  Sun,
+  Wifi,
+} from 'lucide-react';
+import { BottomNavBar } from './components/BottomNavBar';
+import { CaseStudyDrawer } from './components/CaseStudyDrawer';
+import { DiaryView } from './components/DiaryView';
+import { MealPickerModal } from './components/MealPickerModal';
+import { NutritionView } from './components/NutritionView';
+import { ProfileView } from './components/ProfileView';
+import { QuickLogModal } from './components/QuickLogModal';
+import { SculptedMealCard } from './components/SculptedMealCard';
+import { WorkoutView } from './components/WorkoutView';
+import {
+  DIET_PROGRAMS,
+  MEAL_SLOT_ORDER,
+  getDateIsoOffset,
+} from './data/nutrition';
+import {
+  addMealToDay,
+  addWorkoutToDay,
+  adjustWaterIntake,
+  computeDayTotals,
+  getActiveProgram,
+  getDayRecord,
+  loadDiaryDb,
+  removeMealFromDay,
+  removeWorkoutFromDay,
+  resetDiaryDb,
+  switchDietProgram,
+  updateBodyWeight,
+} from './lib/diaryStore';
+import type {
+  DiaryDatabase,
+  FoodCatalogItem,
+  MealSlotId,
+  NavTabId,
+  ShowcaseMode,
+  ThemeMode,
+  WorkoutCatalogItem,
+} from './types/diary';
+
+export function App() {
+  const [db, setDb] = useState<DiaryDatabase>(() => loadDiaryDb());
+  const [dateOffset, setDateOffset] = useState(0);
+  const [activeTab, setActiveTab] = useState<NavTabId>('diary');
+  const [theme, setTheme] = useState<ThemeMode>('day');
+  const [showcaseMode, setShowcaseMode] = useState<ShowcaseMode>('showcase');
+  const [activeMealSlot, setActiveMealSlot] = useState<MealSlotId | null>(null);
+  const [quickLogOpen, setQuickLogOpen] = useState(false);
+  const [caseStudyOpen, setCaseStudyOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const isNight = theme === 'night';
+  const selectedDateIso = useMemo(() => getDateIsoOffset(dateOffset), [dateOffset]);
+  const activeDay = useMemo(
+    () => getDayRecord(db, selectedDateIso),
+    [db, selectedDateIso]
+  );
+  const activeProgram = useMemo(() => getActiveProgram(db), [db]);
+  const totals = useMemo(
+    () => computeDayTotals(activeDay, activeProgram),
+    [activeDay, activeProgram]
+  );
+
+  function showToast(msg: string) {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 2800);
+  }
+
+  function handleAddFood(food: FoodCatalogItem, slot: MealSlotId) {
+    setDb((prev) => addMealToDay(prev, selectedDateIso, food, slot));
+    showToast(`+${food.kcal} kcal (${food.shortName}) dicatat!`);
+  }
+
+  function handleRemoveFood(entryId: string) {
+    setDb((prev) => removeMealFromDay(prev, selectedDateIso, entryId));
+    showToast('Menu dihapus dari diary hari ini');
+  }
+
+  function handleAddWorkout(workout: WorkoutCatalogItem) {
+    setDb((prev) => addWorkoutToDay(prev, selectedDateIso, workout));
+    showToast(`🔥 -${workout.kcalBurned} kcal (${workout.name}) tercatat!`);
+  }
+
+  function handleRemoveWorkout(id: string) {
+    setDb((prev) => removeWorkoutFromDay(prev, selectedDateIso, id));
+    showToast('Sesi olahraga dihapus');
+  }
+
+  function handleAdjustWater(deltaMl: number) {
+    setDb((prev) => adjustWaterIntake(prev, selectedDateIso, deltaMl));
+    if (deltaMl > 0) showToast(`💧 +${deltaMl} ml air minum tercatat!`);
+  }
+
+  function handleCycleProgram() {
+    const idx = DIET_PROGRAMS.findIndex((p) => p.id === db.activeProgramId);
+    const next = DIET_PROGRAMS[(idx + 1) % DIET_PROGRAMS.length];
+    setDb((prev) => switchDietProgram(prev, next.id));
+    showToast(`Program aktif: ${next.name} (${next.dailyKcalGoal} kcal)`);
+  }
+
+  function handleSelectProgram(programId: string) {
+    const found = DIET_PROGRAMS.find((p) => p.id === programId);
+    setDb((prev) => switchDietProgram(prev, programId));
+    if (found) showToast(`Target diperbarui: ${found.name}`);
+  }
+
+  function handleUpdateWeight(weightKg: number, targetKg?: number) {
+    setDb((prev) => updateBodyWeight(prev, weightKg, targetKg));
+  }
+
+  function handleReset() {
+    setDb(resetDiaryDb());
+    setDateOffset(0);
+    showToast('Data simulasi VitaPulse dikembalikan ke awal');
+  }
+
+  return (
+    <div
+      className={`relative h-[100dvh] w-full overflow-hidden transition-colors duration-300 lg:h-auto lg:min-h-screen lg:overflow-x-hidden ${
+        isNight ? 'vita-backdrop-night text-white' : 'vita-backdrop-day text-[#1E243B]'
+      }`}
+    >
+      {/* Floating Pastel Geometric Orbs & Hollow Rings (echoing reference studio vibe) */}
+      <motion.div
+        animate={{ y: [-8, 8, -8] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+        style={{
+          background: 'linear-gradient(135deg, #FFB295, #FE95B6)',
+        }}
+        className="pointer-events-none fixed top-14 right-[10%] hidden h-14 w-14 rounded-full opacity-75 blur-[0.5px] lg:block"
+      />
+      <motion.div
+        animate={{ y: [6, -6, 6] }}
+        transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none fixed top-[32%] left-[4%] hidden h-16 w-16 rounded-full border-[5px] border-[#8FA1F8]/40 lg:block"
+      />
+      <motion.div
+        animate={{ y: [-6, 6, -6] }}
+        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none fixed right-[14%] bottom-16 hidden h-12 w-12 rounded-full border-[5px] border-[#738AE6]/45 lg:block"
+      />
+      <motion.div
+        animate={{ scale: [1, 1.12, 1] }}
+        transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+        style={{ background: 'linear-gradient(135deg, #FE95B6, #FF5287)' }}
+        className="pointer-events-none fixed top-[28%] left-[52%] hidden h-6 w-6 rounded-full opacity-65 lg:block"
+      />
+
+      {/* Desktop Top Floating Control Bar */}
+      <header className="relative z-30 mx-auto hidden max-w-[1160px] items-center justify-between px-6 pt-6 pb-2 lg:flex">
+        <div className="flex items-center gap-2.5">
+          <div
+            style={{
+              background: 'linear-gradient(145deg, #738AE6 0%, #5C5EDD 100%)',
+            }}
+            className="flex h-9 w-9 items-center justify-center rounded-xl font-display text-[17px] font-bold text-white shadow-md"
+          >
+            V.
+          </div>
+          <div>
+            <div className="font-display text-[18px] leading-none font-bold">
+              VitaPulse<span className="text-[#FF5287]">.</span>
+            </div>
+            <div
+              className={`text-[10.5px] font-semibold ${
+                isNight ? 'text-white/55' : 'text-[#8C94AA]'
+              }`}
+            >
+              3D Clay Nutrition &amp; Fitness Diary
+            </div>
+          </div>
+        </div>
+
+        {/* Center Mode Switcher */}
+        <div
+          className={`flex items-center gap-1 rounded-full border p-1 shadow-xs backdrop-blur-md ${
+            isNight
+              ? 'border-white/10 bg-[#171D34]/80'
+              : 'border-white bg-white/85'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setShowcaseMode('showcase')}
+            className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-bold transition ${
+              showcaseMode === 'showcase'
+                ? 'bg-[#5C5EDD] text-white shadow-xs'
+                : isNight
+                  ? 'text-white/70 hover:text-white'
+                  : 'text-[#6A738D] hover:text-[#1E243B]'
+            }`}
+          >
+            <Columns2 className="h-3.5 w-3.5" />
+            Studio Showcase
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowcaseMode('mobile')}
+            className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-bold transition ${
+              showcaseMode === 'mobile'
+                ? 'bg-[#5C5EDD] text-white shadow-xs'
+                : isNight
+                  ? 'text-white/70 hover:text-white'
+                  : 'text-[#6A738D] hover:text-[#1E243B]'
+            }`}
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+            Mode HP Fokus
+          </button>
+        </div>
+
+        {/* Right Theme + Info */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTheme((t) => (t === 'day' ? 'night' : 'day'))}
+            className={`flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[11.5px] font-bold shadow-xs transition ${
+              isNight
+                ? 'border-white/12 bg-[#171D34] text-[#A5B4FC] hover:bg-white/12'
+                : 'border-white bg-white/90 text-[#3945B8] hover:bg-white'
+            }`}
+          >
+            {isNight ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            <span>{isNight ? 'Day Pastel' : 'Midnight'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setCaseStudyOpen(true)}
+            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#1E243B] px-4 text-[11.5px] font-bold text-white shadow-sm transition hover:bg-[#2B3352]"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#FFB295]" />
+            <span>Info &amp; Kontak</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content Stage */}
+      <main
+        className={`relative z-10 mx-auto flex h-full w-full max-w-[1160px] items-center justify-center lg:h-auto lg:px-6 lg:py-8 ${
+          showcaseMode === 'showcase' ? 'lg:gap-12' : ''
+        }`}
+      >
+        {/* Interactive Mobile Phone Frame (Locked 100dvh on Mobile, Sculpted Ceramic Shell on Desktop) */}
+        <div
+          className={`relative flex h-full w-full flex-col overflow-hidden transition-colors lg:h-[788px] lg:w-[376px] lg:shrink-0 lg:rounded-[48px] lg:border-[9px] lg:shadow-[0_32px_80px_rgba(62,72,146,0.18)] ${
+            isNight
+              ? 'bg-[#0F1426] lg:border-[#232A45]'
+              : 'bg-[#F5F7FC] lg:border-white'
+          }`}
+        >
+          {/* Phone Top Status Bar (Desktop cosmetic + Mobile mini bar with theme/info buttons) */}
+          <div className="flex shrink-0 items-center justify-between px-6 pt-3 pb-1 text-[11.5px] font-bold">
+            <span className={isNight ? 'text-white/80' : 'text-[#1E243B]'}>9:41</span>
+            <div className="flex items-center gap-2 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setTheme((t) => (t === 'day' ? 'night' : 'day'))}
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/6"
+                aria-label="Ganti tema"
+              >
+                {isNight ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCaseStudyOpen(true)}
+                className="flex items-center gap-1 rounded-full bg-[#5C5EDD] px-2.5 py-1 text-[10px] font-bold text-white"
+              >
+                <Sparkles className="h-3 w-3" />
+                Info
+              </button>
+            </div>
+            <div className="hidden items-center gap-1.5 lg:flex">
+              <Wifi className="h-3.5 w-3.5 opacity-75" />
+              <div
+                className={`h-2.5 w-5 rounded-[3px] border p-[1.5px] ${
+                  isNight ? 'border-white/50' : 'border-[#1E243B]/60'
+                }`}
+              >
+                <div
+                  className={`h-full w-4/5 rounded-[1px] ${
+                    isNight ? 'bg-white' : 'bg-[#1E243B]'
+                  }`}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Inner Scrollable App Viewport (Zero Visible Scrollbar) */}
+          <div className="no-scrollbar flex-1 overflow-y-auto px-5 pt-2">
+            <AnimatePresence mode="wait">
+              {activeTab === 'diary' && (
+                <motion.div
+                  key="tab-diary"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <DiaryView
+                    day={activeDay}
+                    program={activeProgram}
+                    body={db.body}
+                    theme={theme}
+                    onShiftDate={(d) => setDateOffset((prev) => prev + d)}
+                    onSelectMealSlot={(slot) => setActiveMealSlot(slot)}
+                    onCycleProgram={handleCycleProgram}
+                    onAdjustWater={handleAdjustWater}
+                    onOpenBodyTab={() => setActiveTab('profile')}
+                    onOpenNutritionTab={() => setActiveTab('nutrition')}
+                  />
+                </motion.div>
+              )}
+
+              {activeTab === 'workout' && (
+                <motion.div
+                  key="tab-workout"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <WorkoutView
+                    day={activeDay}
+                    theme={theme}
+                    onAddWorkout={handleAddWorkout}
+                    onRemoveWorkout={handleRemoveWorkout}
+                  />
+                </motion.div>
+              )}
+
+              {activeTab === 'nutrition' && (
+                <motion.div
+                  key="tab-nutrition"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <NutritionView
+                    kcalLeft={totals.kcalLeft}
+                    theme={theme}
+                    onQuickAddFood={handleAddFood}
+                  />
+                </motion.div>
+              )}
+
+              {activeTab === 'profile' && (
+                <motion.div
+                  key="tab-profile"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <ProfileView
+                    db={db}
+                    theme={theme}
+                    onUpdateWeight={handleUpdateWeight}
+                    onSelectProgram={handleSelectProgram}
+                    onResetDemo={handleReset}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Floating Curved Bottom Nav + Raised Center "+" FAB */}
+          <BottomNavBar
+            activeTab={activeTab}
+            theme={theme}
+            onSelectTab={setActiveTab}
+            onOpenQuickLog={() => setQuickLogOpen(true)}
+          />
+        </div>
+
+        {/* Right Desktop Live Companion Showcase (Echoing the Reference's Zoomed Sculpted 3D Clay Cards!) */}
+        {showcaseMode === 'showcase' && (
+          <motion.section
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 26 }}
+            className="hidden max-w-[660px] flex-1 flex-col justify-center lg:flex"
+          >
+            <div className="inline-flex items-center gap-2 self-start rounded-full bg-[#5C5EDD]/12 px-3.5 py-1.5 text-[11.5px] font-bold text-[#5C5EDD]">
+              <Sparkles className="h-3.5 w-3.5" />
+              Interactive 3D Clay Cards • Klik Kartu untuk Update Cincin Kalori Live
+            </div>
+
+            <h2 className="font-display mt-3.5 text-[38px] leading-[1.08] font-extrabold tracking-tight">
+              Catat Nutrisi &amp; Kalori{' '}
+              <span className="bg-gradient-to-r from-[#5C5EDD] via-[#FA7D82] to-[#FF5287] bg-clip-text text-transparent">
+                Semudah Satu Ketukan.
+              </span>
+            </h2>
+            <p
+              className={`mt-2.5 max-w-[540px] text-[14px] leading-relaxed ${
+                isNight ? 'text-white/65' : 'text-[#6A738D]'
+              }`}
+            >
+              Seluruh kartu 3D di bawah ini tersinkronisasi 100% dengan ponsel di sebelah
+              kiri. Coba klik <strong>Camilan (+)</strong> atau <strong>Makan Malam</strong>{' '}
+              untuk melihat cincin kalori &amp; makro bergerak seketika.
+            </p>
+
+            {/* Oversized Zoomed Sculpted Meal Cards Row (Exact Hero Signature from Reference!) */}
+            <div className="no-scrollbar mt-5 flex gap-5 overflow-x-auto px-1 pt-4 pb-6">
+              {MEAL_SLOT_ORDER.map((slot) => (
+                <SculptedMealCard
+                  key={`showcase-${slot}`}
+                  slot={slot}
+                  entries={activeDay.meals.filter((m) => m.slot === slot)}
+                  size="showcase"
+                  onClick={() => setActiveMealSlot(slot)}
+                />
+              ))}
+            </div>
+
+            {/* Live Sync Status Strip */}
+            <div
+              className={`mt-2 flex items-center justify-between rounded-[22px] border px-5 py-3.5 backdrop-blur-md ${
+                isNight
+                  ? 'border-white/10 bg-[#171D34]/75'
+                  : 'border-white bg-white/80 shadow-[0_12px_32px_rgba(92,94,221,0.08)]'
+              }`}
+            >
+              <div className="flex items-center gap-5 text-[12px]">
+                <div>
+                  <div className={isNight ? 'text-white/50' : 'text-[#8C94AA]'}>
+                    Program Aktif
+                  </div>
+                  <div className="font-display font-bold">{activeProgram.name}</div>
+                </div>
+                <div className="h-7 w-px bg-current/12" />
+                <div>
+                  <div className={isNight ? 'text-white/50' : 'text-[#8C94AA]'}>
+                    Sisa Kuota
+                  </div>
+                  <div className="font-display font-bold text-[#5C5EDD]">
+                    {totals.kcalLeft} kcal
+                  </div>
+                </div>
+                <div className="h-7 w-px bg-current/12" />
+                <div>
+                  <div className={isNight ? 'text-white/50' : 'text-[#8C94AA]'}>
+                    Hidrasi
+                  </div>
+                  <div className="font-display font-bold text-[#3B82F6]">
+                    {activeDay.waterMl} ml
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setQuickLogOpen(true)}
+                style={{
+                  background: 'linear-gradient(135deg, #738AE6, #5C5EDD)',
+                }}
+                className="cursor-pointer rounded-full px-4 py-2 text-[11.5px] font-bold text-white shadow-sm transition hover:opacity-92"
+              >
+                + Quick Log
+              </button>
+            </div>
+          </motion.section>
+        )}
+      </main>
+
+      {/* Modals & Drawers */}
+      <MealPickerModal
+        slot={activeMealSlot}
+        loggedEntries={activeDay.meals}
+        onClose={() => setActiveMealSlot(null)}
+        onAddFood={handleAddFood}
+        onRemoveEntry={handleRemoveFood}
+      />
+
+      <QuickLogModal
+        open={quickLogOpen}
+        onClose={() => setQuickLogOpen(false)}
+        onPickMealSlot={(slot) => setActiveMealSlot(slot)}
+        onQuickWater={() => handleAdjustWater(250)}
+        onQuickWorkout={handleAddWorkout}
+      />
+
+      <CaseStudyDrawer
+        open={caseStudyOpen}
+        onClose={() => setCaseStudyOpen(false)}
+      />
+
+      {/* Toast Feedback */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.94 }}
+            className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#1E243B] px-4 py-2.5 text-[12px] font-bold text-white shadow-xl"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#A5B4FC]" />
+            <span className="whitespace-nowrap">{toast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export default App;
