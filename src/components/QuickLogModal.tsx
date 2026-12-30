@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Droplets, Flame, Utensils, X } from 'lucide-react';
+import { Camera, Droplets, Flame, Sparkles, Utensils, X } from 'lucide-react';
 import { MEAL_SLOT_META, MEAL_SLOT_ORDER, WORKOUT_CATALOG } from '../data/nutrition';
 import type { MealSlotId, ThemeMode, WorkoutCatalogItem } from '../types/diary';
 
@@ -7,6 +7,7 @@ interface QuickLogModalProps {
   open: boolean;
   theme: ThemeMode;
   onClose: () => void;
+  onOpenAiScan: () => void;
   onPickMealSlot: (slot: MealSlotId) => void;
   onQuickWater: () => void;
   onQuickWorkout: (workout: WorkoutCatalogItem) => void;
@@ -16,6 +17,7 @@ export function QuickLogModal({
   open,
   theme,
   onClose,
+  onOpenAiScan,
   onPickMealSlot,
   onQuickWater,
   onQuickWorkout,
@@ -35,7 +37,15 @@ export function QuickLogModal({
           <motion.div
             initial={{ y: 48, opacity: 0, scale: 0.96 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 36, opacity: 0, scale: 0.96 }}
+            exit={{ y: 42, opacity: 0, scale: 0.96 }}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.45 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 90 || info.velocity.y > 450) {
+                onClose();
+              }
+            }}
             transition={{ type: 'spring', stiffness: 320, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
@@ -71,6 +81,44 @@ export function QuickLogModal({
                 <X className="h-4 w-4" />
               </button>
             </div>
+
+            {/* Hero AI Food Scanner Trigger */}
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.015 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => {
+                onClose();
+                onOpenAiScan();
+              }}
+              style={{
+                background:
+                  'linear-gradient(135deg, #5C5EDD 0%, #7C6DF2 52%, #FF5287 100%)',
+                boxShadow: '0 14px 28px -8px rgba(92, 94, 221, 0.45)',
+              }}
+              className="mt-4 flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl p-3.5 text-left text-white"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 backdrop-blur-xs">
+                  <Camera className="h-5 w-5" />
+                </span>
+                <div>
+                  <div className="flex items-center gap-1.5 font-display text-[14px] font-bold">
+                    Scan Makanan AI
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-white/22 px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wide">
+                      <Sparkles className="h-2.5 w-2.5" />
+                      Baru
+                    </span>
+                  </div>
+                  <div className="text-[10.5px] text-white/85">
+                    Deteksi kalori &amp; makro otomatis dari foto
+                  </div>
+                </div>
+              </div>
+              <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-extrabold text-[#5C5EDD]">
+                Coba
+              </span>
+            </motion.button>
 
             <div className="mt-4">
               <div

@@ -15,6 +15,7 @@ import {
   DIET_PROGRAMS,
   MEAL_SLOT_ORDER,
   formatShortDate,
+  getDateIsoOffset,
 } from '../data/nutrition';
 import { computeDayTotals } from '../lib/diaryStore';
 import type {
@@ -24,15 +25,21 @@ import type {
   MealSlotId,
   ThemeMode,
 } from '../types/diary';
+import { AnimatedNumber } from './AnimatedNumber';
 import { CalorieRing } from './CalorieRing';
 import { SculptedMealCard } from './SculptedMealCard';
 
+const SHORT_DAYS_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
 interface DiaryViewProps {
   day: DayDiaryRecord;
+  daysByDate: Record<string, DayDiaryRecord>;
+  dateOffset: number;
   program: DietProgram;
   body: BodyMetrics;
   theme: ThemeMode;
   onShiftDate: (delta: number) => void;
+  onSelectDateOffset: (offset: number) => void;
   onSelectMealSlot: (slot: MealSlotId) => void;
   onCycleProgram: () => void;
   onAdjustWater: (deltaMl: number) => void;
@@ -42,10 +49,13 @@ interface DiaryViewProps {
 
 export function DiaryView({
   day,
+  daysByDate,
+  dateOffset,
   program,
   body,
   theme,
   onShiftDate,
+  onSelectDateOffset,
   onSelectMealSlot,
   onCycleProgram,
   onAdjustWater,
@@ -106,6 +116,65 @@ export function DiaryView({
         </div>
       </div>
 
+      {/* 7-Day Interactive Mini Calendar Strip */}
+      <div className="grid grid-cols-7 gap-1">
+        {[-3, -2, -1, 0, 1, 2, 3].map((rel) => {
+          const targetOffset = dateOffset + rel;
+          const iso = getDateIsoOffset(targetOffset);
+          const dObj = new Date(iso + 'T12:00:00');
+          const dayLabel = SHORT_DAYS_ID[dObj.getDay()];
+          const dateNum = dObj.getDate();
+          const rec = daysByDate[iso];
+          const hasMeals = Boolean(rec && rec.meals.length > 0);
+          const waterDone = Boolean(rec && rec.waterMl >= program.waterGoalMl);
+          const isSelected = rel === 0;
+          const isToday = targetOffset === 0;
+
+          return (
+            <button
+              key={iso}
+              type="button"
+              onClick={() => onSelectDateOffset(targetOffset)}
+              className={`flex cursor-pointer flex-col items-center rounded-2xl py-1.5 transition active:scale-95 ${
+                isSelected
+                  ? 'bg-[#5C5EDD] text-white shadow-[0_8px_18px_-6px_rgba(92,94,221,0.55)]'
+                  : isNight
+                    ? 'bg-white/5 text-white/70 hover:bg-white/10'
+                    : 'bg-white/65 text-[#4C556E] hover:bg-white'
+              }`}
+            >
+              <span
+                className={`text-[9px] font-semibold ${
+                  isSelected ? 'text-white/80' : subText
+                }`}
+              >
+                {isToday ? 'Hari' : dayLabel}
+              </span>
+              <span className="font-display mt-0.5 tabular-nums text-[12.5px] leading-none font-bold">
+                {dateNum}
+              </span>
+              <span
+                className={`mt-1 h-1.5 w-1.5 rounded-full ${
+                  waterDone
+                    ? isSelected
+                      ? 'bg-[#6EE7B7]'
+                      : 'bg-emerald-400'
+                    : hasMeals
+                      ? isSelected
+                        ? 'bg-[#FFB295]'
+                        : 'bg-[#5C5EDD]'
+                      : isSelected
+                        ? 'bg-white/35'
+                        : isNight
+                          ? 'bg-white/12'
+                          : 'bg-black/10'
+                }`}
+              />
+            </button>
+          );
+        })}
+      </div>
+
       {/* Section 1: Active Diet Program + Sculpted Calorie Summary Card */}
       <div>
         <div className="mb-2.5 flex items-center justify-between gap-2">
@@ -140,8 +209,8 @@ export function DiaryView({
                     <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#738AE6]/15 text-[#5C5EDD]">
                       <Utensils className="h-3 w-3" />
                     </span>
-                    <span className="font-display tabular-nums text-[17px] font-bold">
-                      {totals.eatenKcal}
+                    <span className="font-display text-[17px] font-bold">
+                      <AnimatedNumber value={totals.eatenKcal} />
                     </span>
                     <span className={`text-[10.5px] font-medium ${subText}`}>kcal</span>
                   </div>
@@ -156,8 +225,8 @@ export function DiaryView({
                     <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FF5287]/15 text-[#FF5287]">
                       <Flame className="h-3 w-3" />
                     </span>
-                    <span className="font-display tabular-nums text-[17px] font-bold">
-                      {totals.burnedKcal}
+                    <span className="font-display text-[17px] font-bold">
+                      <AnimatedNumber value={totals.burnedKcal} />
                     </span>
                     <span className={`text-[10.5px] font-medium ${subText}`}>kcal</span>
                   </div>
@@ -310,11 +379,19 @@ export function DiaryView({
                 <Droplets className="h-3.5 w-3.5" />
                 Hidrasi
               </span>
-              <span className={`text-[10px] font-bold ${subText}`}>{waterPct}%</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-bold ${
+                  waterPct >= 100
+                    ? 'bg-emerald-500/15 text-emerald-500'
+                    : subText
+                }`}
+              >
+                {waterPct >= 100 ? '100% ✓' : `${waterPct}%`}
+              </span>
             </div>
             <div className="mt-2 flex items-baseline gap-1">
-              <span className="font-display tabular-nums text-[22px] font-bold">
-                {day.waterMl}
+              <span className="font-display text-[22px] font-bold">
+                <AnimatedNumber value={day.waterMl} />
               </span>
               <span className={`text-[10.5px] font-semibold ${subText}`}>ml</span>
             </div>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Camera,
   CheckCircle2,
   Columns2,
   Droplets,
@@ -10,6 +11,8 @@ import {
   Sparkles,
   Sun,
 } from 'lucide-react';
+import { AiFoodScanModal } from './components/AiFoodScanModal';
+import { AnimatedNumber } from './components/AnimatedNumber';
 import { BottomNavBar } from './components/BottomNavBar';
 import { CaseStudyDrawer } from './components/CaseStudyDrawer';
 import { DiaryView } from './components/DiaryView';
@@ -56,7 +59,9 @@ export function App() {
   const [showcaseMode, setShowcaseMode] = useState<ShowcaseMode>('showcase');
   const [activeMealSlot, setActiveMealSlot] = useState<MealSlotId | null>(null);
   const [quickLogOpen, setQuickLogOpen] = useState(false);
+  const [aiScanOpen, setAiScanOpen] = useState(false);
   const [caseStudyOpen, setCaseStudyOpen] = useState(false);
+  const [waterBurstKey, setWaterBurstKey] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
 
   const isNight = theme === 'night';
@@ -106,8 +111,19 @@ export function App() {
   }
 
   function handleAdjustWater(deltaMl: number) {
+    const nextWater = Math.max(0, Math.min(5000, activeDay.waterMl + deltaMl));
     setDb((prev) => adjustWaterIntake(prev, selectedDateIso, deltaMl));
-    if (deltaMl > 0) showToast(`💧 +${deltaMl} ml air minum tercatat!`);
+    if (deltaMl > 0) {
+      setWaterBurstKey((k) => k + 1);
+      if (
+        activeDay.waterMl < activeProgram.waterGoalMl &&
+        nextWater >= activeProgram.waterGoalMl
+      ) {
+        showToast('🎉 Target hidrasi harian 100% tercapai!');
+      } else {
+        showToast(`💧 +${deltaMl} ml air minum tercatat!`);
+      }
+    }
   }
 
   function handleCycleProgram() {
@@ -162,7 +178,7 @@ export function App() {
         animate={{ scale: [1, 1.12, 1] }}
         transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
         style={{ background: 'linear-gradient(135deg, #FE95B6, #FF5287)' }}
-        className="pointer-events-none fixed top-[28%] left-[52%] hidden h-6 w-6 rounded-full opacity-65 lg:block"
+        className="pointer-events-none fixed top-[15%] right-[24%] hidden h-6 w-6 rounded-full opacity-60 lg:block"
       />
 
       {/* Desktop Top Floating Control Bar */}
@@ -350,13 +366,22 @@ export function App() {
             }}
             className="absolute -top-4 -right-2 z-30 flex cursor-pointer items-center gap-1.5 rounded-2xl border border-white/40 px-3 py-1.5 text-white lg:-top-5 lg:-right-5 lg:px-3.5 lg:py-2"
           >
+            {waterBurstKey > 0 && (
+              <motion.span
+                key={waterBurstKey}
+                initial={{ scale: 0.85, opacity: 0.85 }}
+                animate={{ scale: 1.45, opacity: 0 }}
+                transition={{ duration: 0.55, ease: 'easeOut' }}
+                className="pointer-events-none absolute inset-0 rounded-2xl border-2 border-[#93C5FD]"
+              />
+            )}
             <Droplets className="h-4 w-4 shrink-0 fill-white/25" />
             <div className="text-left leading-none">
               <div className="font-display tabular-nums text-[11.5px] font-extrabold">
                 +250ml
               </div>
-              <div className="mt-0.5 tabular-nums text-[9px] font-semibold text-white/85">
-                {activeDay.waterMl} ml
+              <div className="mt-0.5 text-[9px] font-semibold text-white/85">
+                <AnimatedNumber value={activeDay.waterMl} /> ml
               </div>
             </div>
           </motion.button>
@@ -374,10 +399,13 @@ export function App() {
                 >
                   <DiaryView
                     day={activeDay}
+                    daysByDate={db.days}
+                    dateOffset={dateOffset}
                     program={activeProgram}
                     body={db.body}
                     theme={theme}
                     onShiftDate={(d) => setDateOffset((prev) => prev + d)}
+                    onSelectDateOffset={setDateOffset}
                     onSelectMealSlot={(slot) => setActiveMealSlot(slot)}
                     onCycleProgram={handleCycleProgram}
                     onAdjustWater={handleAdjustWater}
@@ -478,8 +506,8 @@ export function App() {
               untuk melihat cincin kalori &amp; makro bergerak seketika.
             </p>
 
-            {/* Oversized Zoomed Sculpted Meal Cards Row (Exact Hero Signature from Reference!) */}
-            <div className="no-scrollbar mt-5 flex gap-5 overflow-x-auto px-1 pt-4 pb-6">
+            {/* Oversized Zoomed Sculpted Meal Cards Row (All 4 fit cleanly side-by-side) */}
+            <div className="no-scrollbar mt-4 flex gap-3.5 overflow-x-auto px-1 pt-4 pb-6">
               {MEAL_SLOT_ORDER.map((slot) => (
                 <SculptedMealCard
                   key={`showcase-${slot}`}
@@ -493,13 +521,13 @@ export function App() {
 
             {/* Live Sync Status Strip */}
             <div
-              className={`mt-2 flex items-center justify-between rounded-[22px] border px-5 py-3.5 backdrop-blur-md ${
+              className={`mt-2 flex items-center justify-between gap-3 rounded-[22px] border px-4 py-3.5 backdrop-blur-md ${
                 isNight
                   ? 'border-white/10 bg-[#171D34]/75'
                   : 'border-white bg-white/80 shadow-[0_12px_32px_rgba(92,94,221,0.08)]'
               }`}
             >
-              <div className="flex items-center gap-5 text-[12px]">
+              <div className="flex items-center gap-4 text-[12px]">
                 <div>
                   <div className={isNight ? 'text-white/50' : 'text-[#8C94AA]'}>
                     Program Aktif
@@ -512,7 +540,7 @@ export function App() {
                     Sisa Kuota
                   </div>
                   <div className="font-display font-bold text-[#5C5EDD]">
-                    {totals.kcalLeft} kcal
+                    <AnimatedNumber value={totals.kcalLeft} /> kcal
                   </div>
                 </div>
                 <div className="h-7 w-px bg-current/12" />
@@ -521,21 +549,35 @@ export function App() {
                     Hidrasi
                   </div>
                   <div className="font-display font-bold text-[#3B82F6]">
-                    {activeDay.waterMl} ml
+                    <AnimatedNumber value={activeDay.waterMl} /> ml
                   </div>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setQuickLogOpen(true)}
-                style={{
-                  background: 'linear-gradient(135deg, #738AE6, #5C5EDD)',
-                }}
-                className="cursor-pointer rounded-full px-4 py-2 text-[11.5px] font-bold text-white shadow-sm transition hover:opacity-92"
-              >
-                + Quick Log
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAiScanOpen(true)}
+                  style={{
+                    background:
+                      'linear-gradient(135deg, #FE95B6 0%, #FF5287 100%)',
+                  }}
+                  className="flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-[11.5px] font-bold text-white shadow-sm transition hover:opacity-92 active:scale-95"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                  Scan AI
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQuickLogOpen(true)}
+                  style={{
+                    background: 'linear-gradient(135deg, #738AE6, #5C5EDD)',
+                  }}
+                  className="cursor-pointer rounded-full px-3.5 py-2 text-[11.5px] font-bold text-white shadow-sm transition hover:opacity-92 active:scale-95"
+                >
+                  + Quick Log
+                </button>
+              </div>
             </div>
           </motion.section>
         )}
@@ -555,9 +597,17 @@ export function App() {
         open={quickLogOpen}
         theme={theme}
         onClose={() => setQuickLogOpen(false)}
+        onOpenAiScan={() => setAiScanOpen(true)}
         onPickMealSlot={(slot) => setActiveMealSlot(slot)}
         onQuickWater={() => handleAdjustWater(250)}
         onQuickWorkout={handleAddWorkout}
+      />
+
+      <AiFoodScanModal
+        open={aiScanOpen}
+        theme={theme}
+        onClose={() => setAiScanOpen(false)}
+        onSaveScannedFood={handleAddFood}
       />
 
       <CaseStudyDrawer
@@ -566,14 +616,14 @@ export function App() {
         onClose={() => setCaseStudyOpen(false)}
       />
 
-      {/* Toast Feedback */}
+      {/* Toast Feedback (top-right on desktop below header so it never overlaps Studio Showcase strip) */}
       <AnimatePresence>
         {toast && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.94 }}
+            initial={{ opacity: 0, y: 16, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.94 }}
-            className="fixed bottom-24 left-1/2 z-50 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2 rounded-full bg-[#1E243B] px-4 py-2.5 text-[12px] font-bold text-white shadow-xl lg:bottom-6"
+            exit={{ opacity: 0, y: 10, scale: 0.94 }}
+            className="fixed bottom-24 left-1/2 z-50 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2 rounded-full bg-[#1E243B] px-4 py-2.5 text-[12px] font-bold text-white shadow-xl lg:top-20 lg:right-6 lg:bottom-auto lg:left-auto lg:translate-x-0"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0 text-[#A5B4FC]" />
             <span className="truncate">{toast}</span>

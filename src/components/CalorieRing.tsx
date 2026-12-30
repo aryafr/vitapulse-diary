@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import type { ThemeMode } from '../types/diary';
+import { AnimatedNumber } from './AnimatedNumber';
 
 interface CalorieRingProps {
   kcalLeft: number;
@@ -96,16 +97,13 @@ export function CalorieRing({
 
       {/* Center Readout */}
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-        <motion.span
-          key={kcalLeft}
-          initial={{ scale: 0.9, opacity: 0.6 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className={`font-display tabular-nums text-[23px] leading-none font-bold tracking-tight ${
+        <span
+          className={`font-display text-[23px] leading-none font-bold tracking-tight ${
             isNight ? 'text-[#A5B4FC]' : 'text-[#3945B8]'
           }`}
         >
-          {kcalLeft}
-        </motion.span>
+          <AnimatedNumber value={kcalLeft} />
+        </span>
         <span
           className={`mt-1 text-[10px] font-semibold ${
             isNight ? 'text-white/55' : 'text-[#8E96AB]'
