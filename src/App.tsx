@@ -3,11 +3,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   CheckCircle2,
   Columns2,
+  Droplets,
+  Flame,
+  LayoutGrid,
   Moon,
-  Smartphone,
   Sparkles,
   Sun,
-  Wifi,
 } from 'lucide-react';
 import { BottomNavBar } from './components/BottomNavBar';
 import { CaseStudyDrawer } from './components/CaseStudyDrawer';
@@ -134,7 +135,7 @@ export function App() {
 
   return (
     <div
-      className={`relative h-[100dvh] w-full overflow-hidden transition-colors duration-300 lg:h-auto lg:min-h-screen lg:overflow-x-hidden ${
+      className={`relative flex h-[100dvh] w-full flex-col overflow-x-clip overflow-y-hidden transition-colors duration-300 lg:block lg:h-auto lg:min-h-screen lg:overflow-x-clip lg:overflow-y-visible ${
         isNight ? 'vita-backdrop-night text-white' : 'vita-backdrop-day text-[#1E243B]'
       }`}
     >
@@ -222,8 +223,8 @@ export function App() {
                   : 'text-[#6A738D] hover:text-[#1E243B]'
             }`}
           >
-            <Smartphone className="h-3.5 w-3.5" />
-            Mode HP Fokus
+            <LayoutGrid className="h-3.5 w-3.5" />
+            Mode Fokus
           </button>
         </div>
 
@@ -252,84 +253,116 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content Stage */}
-      <main
-        className={`relative z-10 mx-auto flex h-full w-full max-w-[1160px] items-center justify-center lg:h-auto lg:px-6 lg:py-8 ${
-          showcaseMode === 'showcase' ? 'lg:gap-12' : ''
-        }`}
-      >
-        {/* Interactive Mobile Phone Frame (Locked 100dvh on Mobile, Sculpted Ceramic Shell on Desktop) */}
-        <div
-          className={`relative flex h-full w-full flex-col overflow-hidden transition-colors lg:h-[788px] lg:w-[376px] lg:shrink-0 lg:rounded-[48px] lg:border-[9px] lg:shadow-[0_32px_80px_rgba(62,72,146,0.18)] ${
-            isNight
-              ? 'bg-[#0F1426] lg:border-[#232A45]'
-              : 'bg-[#F5F7FC] lg:border-white'
-          }`}
-        >
-          {/* Mobile Native Top Bar (< lg) */}
+      {/* Mobile Top Floating Controls (LokaRasa-style, outside glass card) */}
+      <div className="pt-safe relative z-30 mx-auto flex w-full max-w-[410px] shrink-0 items-center justify-between px-4 pb-2.5 lg:hidden">
+        <div className="flex items-center gap-2">
           <div
-            className={`pt-safe flex shrink-0 items-center justify-between px-4 pb-2 sm:px-5 lg:hidden ${
-              isNight ? 'border-b border-white/6' : 'border-b border-black/[0.04]'
+            style={{
+              background: 'linear-gradient(145deg, #738AE6 0%, #5C5EDD 100%)',
+            }}
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] font-display text-[15px] font-bold text-white shadow-sm"
+          >
+            V.
+          </div>
+          <div className="font-display text-[17px] leading-none font-bold tracking-tight">
+            VitaPulse<span className="text-[#FF5287]">.</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTheme((t) => (t === 'day' ? 'night' : 'day'))}
+            className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border backdrop-blur-xl transition active:scale-95 ${
+              isNight
+                ? 'border-white/15 bg-white/10 text-[#A5B4FC]'
+                : 'border-white/80 bg-white/75 text-[#3945B8] shadow-xs'
+            }`}
+            aria-label="Ganti tema"
+          >
+            {isNight ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setCaseStudyOpen(true)}
+            className={`flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[11px] font-bold backdrop-blur-xl transition active:scale-95 ${
+              isNight
+                ? 'border-white/15 bg-white/10 text-white'
+                : 'border-white/80 bg-white/80 text-[#1E243B] shadow-xs'
             }`}
           >
-            <div className="flex items-center gap-2">
-              <div
-                style={{
-                  background: 'linear-gradient(145deg, #738AE6 0%, #5C5EDD 100%)',
-                }}
-                className="flex h-8 w-8 items-center justify-center rounded-[10px] font-display text-[15px] font-bold text-white shadow-sm"
-              >
-                V.
-              </div>
-              <div className="font-display text-[17px] leading-none font-bold tracking-tight">
-                VitaPulse<span className="text-[#FF5287]">.</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setTheme((t) => (t === 'day' ? 'night' : 'day'))}
-                className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition active:scale-95 ${
-                  isNight
-                    ? 'border-white/12 bg-white/8 text-[#A5B4FC]'
-                    : 'border-black/5 bg-white text-[#3945B8] shadow-xs'
-                }`}
-                aria-label="Ganti tema"
-              >
-                {isNight ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setCaseStudyOpen(true)}
-                className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#5C5EDD] px-3.5 text-[11.5px] font-bold text-white shadow-xs transition active:scale-95"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-[#FFB295]" />
-                Info
-              </button>
-            </div>
-          </div>
+            <Sparkles className="h-3.5 w-3.5 text-[#5C5EDD]" />
+            <span>Info • Arya</span>
+          </button>
+        </div>
+      </div>
 
-          {/* Desktop Cosmetic Phone Status Bar (lg+) */}
-          <div className="hidden shrink-0 items-center justify-between px-6 pt-3 pb-1 text-[11.5px] font-bold lg:flex">
-            <span className={isNight ? 'text-white/80' : 'text-[#1E243B]'}>9:41</span>
-            <div className="flex items-center gap-1.5">
-              <Wifi className="h-3.5 w-3.5 opacity-75" />
-              <div
-                className={`h-2.5 w-5 rounded-[3px] border p-[1.5px] ${
-                  isNight ? 'border-white/50' : 'border-[#1E243B]/60'
-                }`}
-              >
-                <div
-                  className={`h-full w-4/5 rounded-[1px] ${
-                    isNight ? 'bg-white' : 'bg-[#1E243B]'
-                  }`}
-                />
+      {/* Main Content Stage */}
+      <main
+        className={`relative z-10 mx-auto flex min-h-0 w-full max-w-[1160px] flex-1 items-center justify-center px-3 pt-1 pb-5 lg:h-auto lg:flex-none lg:px-8 lg:pt-8 lg:pb-14 ${
+          showcaseMode === 'showcase' ? 'lg:gap-14' : ''
+        }`}
+      >
+        {/* Frameless LokaRasa-Style Frosted Glass App Canvas (overflow-visible for flying/overlapping elements) */}
+        <div
+          className={`relative mt-2 flex h-full w-full max-w-[396px] flex-col overflow-visible rounded-[32px] transition-colors lg:mt-0 lg:h-[744px] lg:w-[378px] lg:max-w-[378px] lg:shrink-0 lg:rounded-[38px] ${
+            isNight ? 'vita-glass-night' : 'vita-glass-day'
+          }`}
+        >
+          {/* Break-Out Floating Chip #1: Top-Left Protruding Streak & Burn Pill */}
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.05, y: -2 }}
+            whileTap={{ scale: 0.94 }}
+            onClick={() => setActiveTab('workout')}
+            aria-label="Lihat aktivitas dan kalori terbakar"
+            className={`absolute -top-4 left-4 z-30 flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold shadow-md backdrop-blur-xl lg:-top-4 lg:left-6 ${
+              isNight
+                ? 'border-white/15 bg-[#1B2240]/92 text-white'
+                : 'border-white/95 bg-white/95 text-[#1E243B]'
+            }`}
+          >
+            <span
+              style={{
+                background: 'linear-gradient(135deg, #FE95B6, #FF5287)',
+              }}
+              className="flex h-5 w-5 items-center justify-center rounded-full text-white"
+            >
+              <Flame className="h-3 w-3" />
+            </span>
+            <span className="tabular-nums text-[#FF5287]">-{totals.burnedKcal} kcal</span>
+            <span className={isNight ? 'text-white/35' : 'text-black/20'}>•</span>
+            <span className={isNight ? 'text-white/80' : 'text-[#4B536E]'}>
+              {db.streakDays}d 🔥
+            </span>
+          </motion.button>
+
+          {/* Break-Out Floating Button #2: Top-Right Protruding Quick-Hydration Pill */}
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.06, y: -2 }}
+            whileTap={{ scale: 0.92 }}
+            onClick={() => handleAdjustWater(250)}
+            aria-label="Tambah cepat 250 ml air minum"
+            style={{
+              background: 'linear-gradient(135deg, #60A5FA 0%, #5C5EDD 100%)',
+              boxShadow: '0 14px 28px -6px rgba(92, 94, 221, 0.48)',
+            }}
+            className="absolute -top-4 -right-2 z-30 flex cursor-pointer items-center gap-1.5 rounded-2xl border border-white/40 px-3 py-1.5 text-white lg:-top-5 lg:-right-5 lg:px-3.5 lg:py-2"
+          >
+            <Droplets className="h-4 w-4 shrink-0 fill-white/25" />
+            <div className="text-left leading-none">
+              <div className="font-display tabular-nums text-[11.5px] font-extrabold">
+                +250ml
+              </div>
+              <div className="mt-0.5 tabular-nums text-[9px] font-semibold text-white/85">
+                {activeDay.waterMl} ml
               </div>
             </div>
-          </div>
+          </motion.button>
 
-          {/* Inner Scrollable App Viewport (Zero Visible Scrollbar) */}
-          <div className="no-scrollbar flex-1 overflow-y-auto overscroll-contain px-4 pt-2 sm:px-5">
+          {/* Inner Scrollable App Viewport (clipped cleanly to card radius while outer shell stays overflow-visible) */}
+          <div className="no-scrollbar flex-1 overflow-y-auto overscroll-contain rounded-[32px] px-4 pt-6 sm:px-5 lg:rounded-[38px] lg:pt-7">
             <AnimatePresence mode="wait">
               {activeTab === 'diary' && (
                 <motion.div

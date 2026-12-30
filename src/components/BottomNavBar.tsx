@@ -65,12 +65,12 @@ export function BottomNavBar({
   };
 
   return (
-    <div className="pb-safe pointer-events-none absolute right-0 bottom-0 left-0 z-20 px-3">
+    <div className="pb-safe pointer-events-none absolute -right-1 -bottom-3 -left-1 z-30 px-2 sm:px-3 lg:-right-4 lg:-bottom-6 lg:-left-4 lg:px-0 lg:pb-0">
       <div
-        className={`pointer-events-auto relative flex h-[64px] items-center justify-between rounded-[26px] border px-2.5 shadow-[0_-6px_28px_rgba(92,94,221,0.14)] backdrop-blur-xl ${
+        className={`pointer-events-auto relative flex h-[64px] items-center justify-between rounded-[28px] border px-2.5 backdrop-blur-2xl ${
           isNight
-            ? 'border-white/10 bg-[#171D34]/95'
-            : 'border-white bg-white/95'
+            ? 'border-white/15 bg-[#171D34]/92 shadow-[0_18px_40px_-8px_rgba(0,0,0,0.6)]'
+            : 'border-white/90 bg-white/92 shadow-[0_18px_40px_-10px_rgba(72,82,168,0.24)]'
         }`}
       >
         <div className="flex flex-1 items-center justify-around">
@@ -78,21 +78,21 @@ export function BottomNavBar({
         </div>
 
         {/* Center spacer for raised FAB so narrow screens never crowd tabs */}
-        <div className="w-[62px] shrink-0" aria-hidden="true" />
+        <div className="w-[64px] shrink-0" aria-hidden="true" />
 
         {/* Floating Raised Center + FAB */}
         <motion.button
           type="button"
-          whileHover={{ scale: 1.07 }}
+          whileHover={{ scale: 1.09, y: -2 }}
           whileTap={{ scale: 0.92 }}
           onClick={onOpenQuickLog}
           aria-label="Quick Log Kalori, Olahraga, atau Air"
           style={{
             background: 'linear-gradient(145deg, #8396F5 0%, #5658DC 100%)',
-            boxShadow: '0 12px 24px rgba(92, 94, 221, 0.45)',
+            boxShadow: '0 14px 28px rgba(92, 94, 221, 0.48)',
           }}
-          className={`absolute -top-6 left-1/2 flex h-[54px] w-[54px] -translate-x-1/2 cursor-pointer items-center justify-center rounded-full text-white ring-4 transition-colors ${
-            isNight ? 'ring-[#0F1426]' : 'ring-[#F5F7FC]'
+          className={`absolute -top-6 left-1/2 flex h-[56px] w-[56px] -translate-x-1/2 cursor-pointer items-center justify-center rounded-full text-white ring-4 transition-colors ${
+            isNight ? 'ring-[#141A31]' : 'ring-white/90'
           }`}
         >
           <Plus className="h-6 w-6 stroke-[2.8]" />
